@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { FaSearch } from "react-icons/fa";
 import { motion } from "framer-motion";
+import API_BASE_URL from "../../config/api";
 
 const InventoryLogging = () => {
   const [materials, setMaterials] = useState([]);
@@ -24,7 +25,7 @@ const InventoryLogging = () => {
   const fetchMaterials = async () => {
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:5001/api/items");
+      const response = await fetch(`${API_BASE_URL}/api/items`);
       const data = await response.json();
       setMaterials(data);
       setLoading(false);
@@ -39,7 +40,7 @@ const InventoryLogging = () => {
     setLoading(true);
     try {
       const response = await fetch(
-        `http://localhost:5001/api/items/${materialId}`
+        `${API_BASE_URL}/api/items/${encodeURIComponent(materialId)}`
       );
       const data = await response.json();
       setLogs(data.logs || []); // Ensure logs are never undefined
@@ -79,7 +80,7 @@ const InventoryLogging = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:5001/api/items/${selectedMaterialId}/log`,
+        `${API_BASE_URL}/api/items/${encodeURIComponent(selectedMaterialId)}/log`,
         {
           method: "POST", // Use POST to add a new log entry
           headers: { "Content-Type": "application/json" },

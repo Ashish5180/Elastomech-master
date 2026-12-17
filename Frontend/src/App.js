@@ -10,7 +10,6 @@ import WorkerDashboard from "./pages/Worker/Dashboard";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import Inventory from "./pages/Admin/Inventory";
 import AddOrder from "./pages/Worker/AddOrder";
-import OrderDetails from "./pages/Worker/OrderDetails";
 import FormulaBin from "./pages/Admin/FormulaBin";
 import LoginPage from "./pages/LoginPage";
 import OrderInputPageAdmin from "./pages/Admin/AddOrderAdmin";
@@ -23,7 +22,6 @@ import InventoryLogging from "./pages/Admin/InventoryLogging";
 import FormulaInventory from "./pages/Admin/FormulaInventory";
 import ProductBin from "./pages/Admin/ProductBin";
 import ProductInventory from "./pages/Admin/ProductInventory";
-import TranslationService from "./utils/TranslationService";
 import ProtectedRoute from "./pages/Protected"; // Import ProtectedRoute
 
 const App = () => {
@@ -33,15 +31,21 @@ const App = () => {
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch {
+        localStorage.removeItem("user");
+      }
     }
   }, []);
 
   // Function to handle login
-  const handleLogin = (loggedInUser) => {
+  const handleLogin = (loggedInUser, token) => {
     setUser(loggedInUser);
     localStorage.setItem("user", JSON.stringify(loggedInUser)); // Persist user
-    Cookies.set("token", loggedInUser.token); // Store token in cookies
+    if (token) {
+      Cookies.set("token", token, { expires: 7, path: "/" }); // Store token in cookies
+    }
   };
 
   // Function to handle logout

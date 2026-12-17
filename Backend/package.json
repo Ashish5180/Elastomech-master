@@ -4,11 +4,16 @@
   "main": "app.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=18"
   },
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "ElastoMech rubber manufacturing & inventory ERP backend API",
   "dependencies": {
     "axios": "^1.7.9",
     "body-parser": "^1.20.3",

@@ -1,21 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { FaEdit, FaSave, FaTrashAlt } from "react-icons/fa";
+import API_BASE_URL from "../../config/api";
 import "./Inventory.css";
 
 const FormulaInventory = () => {
-  const [rubberIngredients, setRubberIngredients] = useState([]);
-  const [chemicals, setChemicals] = useState([]);
-  const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const [formulaBin, setFormulaBin] = useState([]); // Formula bin for batch weight and materials
   const [selectedFormula, setSelectedFormula] = useState(null); // Selected formula number
   const [batchWeight, setBatchWeight] = useState(0); // Batch weight for selected formula
-  const [numberOfBatches, setNumberOfBatches] = useState(); // Number of batches
+  const [numberOfBatches, setNumberOfBatches] = useState(""); // Number of batches
   const [logs, setLogs] = useState([]); // Logs for selected formula
   const [shift, setShift] = useState(""); // Shift
-  const [formulaName, setFormulaName] = useState(""); // 
   const [orderNo, setOrderNo] = useState(""); // Order No.
   const [machineNo, setMachineNo] = useState(""); // Machine No.
   const [operator, setOperator] = useState(""); // Operator
@@ -24,58 +20,40 @@ const FormulaInventory = () => {
   const [searchTerm, setSearchTerm] = useState("");
   // Fetch formula bin data
   const fetchFormulaBin = async () => {
+    setLoading(true);
     try {
-      const response = await fetch("http://localhost:5001/api/formulas"); // Fetch formulas
+      const response = await fetch(`${API_BASE_URL}/api/formulas`); // Fetch formulas
       const data = await response.json();
       setFormulaBin(data);
     } catch (error) {
       console.error("Error fetching formula bin:", error);
-    }
-  };
-
-  // Fetch all items from the backend
-  const fetchItems = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch("http://localhost:5001/api/items");
-      const data = await response.json();
-      const rubber = data.filter((item) => item.category === "rubber");
-      const chemical = data.filter((item) => item.category === "chemical");
-      setRubberIngredients(rubber);
-      setChemicals(chemical);
-    } catch (error) {
-      console.error("Error fetching items:", error);
     } finally {
       setLoading(false);
     }
   };
 
   // Fetch logs for the selected formula
-
-  
   const fetchLogs = async (formulaName) => {
     try {
-      const response = await fetch(`http://localhost:5001/api/formulas/logs/${formulaName}`);
-      
+      const response = await fetch(
+        `${API_BASE_URL}/api/formulas/logs/${encodeURIComponent(formulaName)}`
+      );
+
       // Check if the response is okay
       if (!response.ok) {
         throw new Error("Failed to fetch logs");
       }
-  
+
       // Parse the JSON response
       const data = await response.json();
-      console.log("Response Data:", data);
-  
-      // Assuming you have a state variable `logs` to store the fetched logs
-      setLogs(data.logs); // Update the state with the fetched logs
+      setLogs(data.logs || []);
     } catch (error) {
       console.error("Error fetching logs:", error);
       alert("Error fetching logs. Please try again.");
     }
   };
-  
+
   useEffect(() => {
-    fetchItems();
     fetchFormulaBin(); // Fetch the formula bin when component mounts
   }, []);
 
@@ -84,7 +62,6 @@ const FormulaInventory = () => {
     const selected = formulaBin.find((formula) => formula._id === formulaId);
     if (selected) {
       setSelectedFormula(selected);
-      setFormulaName(selected.name); // Set formula name
       setBatchWeight(selected.totalWeight); // Set batch weight from formula
       fetchLogs(selected.name); // Fetch logs directly with selected name
     }
@@ -127,7 +104,7 @@ const FormulaInventory = () => {
     try {
       // Step 3: Send the log entry for the formula usage to the backend
       const response = await fetch(
-        `http://localhost:5001/api/formulas/${selectedFormula._id}/log`,
+        `${API_BASE_URL}/api/formulas/${selectedFormula._id}/log`,
         {
           method: "POST",
           headers: {
@@ -136,53 +113,16 @@ const FormulaInventory = () => {
           body: JSON.stringify(transactionLog),
         }
       );
-  
+
       if (!response.ok) {
         throw new Error("Failed to log formula usage");
       }
-  
-      const loggedData = await response.json();
+
+      await response.json();
       alert("Formula usage logged successfully!");
-  
+
       // Step 4: Refresh the logs after submitting
-      fetchLogs(selectedFormula._id);
-  
-      // Step 5: Deduct materials and log transactions for each ingredient used in the formula
-      for (const ingredient of selectedFormula.ingredients) {
-        const totalMaterialUsed = ingredient.ratio * numberOfBatches;
-  
-        // Step 6: Log transaction for each ingredient
-        // try {
-        //   const transaction = {
-        //     particulars: `Used in Order ${orderNo}`,
-        //     inward: 0,
-        //     outward: totalMaterialUsed,
-        //     remarks: `Deduction for ${numberOfBatches} batches of ${selectedFormula.name}`,
-        //   };
-  
-        //   // Send the transaction log for the ingredient usage
-        //   const logResponse = await fetch(
-        //     `http://localhost:5001/api/items/${ingredient.name}/log`,
-        //     {
-        //       method: "POST",
-        //       headers: {
-        //         "Content-Type": "application/json",
-        //       },
-        //       body: JSON.stringify(transaction),
-        //     }
-        //   );
-  
-        //   if (!logResponse.ok) {
-        //     throw new Error(`Failed to log transaction for ${ingredient.name}`);
-        //   }
-  
-        //   const ingredientData = await logResponse.json();
-        //   console.log("Ingredient usage logged:", ingredientData);
-        // } catch (logError) {
-        //   console.error("Error logging ingredient usage:", logError);
-        //   alert(`Error logging transaction for ${ingredient.name}.`);
-        // }
-      }
+      fetchLogs(selectedFormula.name);
     } catch (error) {
       console.error("Error logging formula usage:", error);
       alert("Error logging formula usage.");

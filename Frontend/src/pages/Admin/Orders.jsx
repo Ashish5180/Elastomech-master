@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from 'framer-motion';
 import { FiTruck, FiCheck, FiClock, FiInfo } from 'react-icons/fi'; // Example icons
+import API_BASE_URL from "../../config/api";
 import "./Orders.css";
 
 const Orders = () => {
@@ -11,7 +12,7 @@ const Orders = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch("http://localhost:5001/api/orders");
+        const response = await fetch(`${API_BASE_URL}/api/orders`);
         if (!response.ok) {
           throw new Error("Failed to fetch orders");
         }
@@ -35,7 +36,7 @@ const Orders = () => {
         return;
       }
   
-      const response = await fetch(`http://localhost:5001/api/orders/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -49,7 +50,8 @@ const Orders = () => {
         throw new Error("Failed to update status");
       }
   
-      const updatedOrder = await response.json();
+      const data = await response.json();
+      const updatedOrder = data.order || data;
       
       // Update only the changed order in the state
       setOrders((prevOrders) =>
@@ -57,7 +59,6 @@ const Orders = () => {
           order._id === updatedOrder._id ? updatedOrder : order
         )
       );
-      window.location.reload(); 
     } catch (error) {
       console.error("Error updating status:", error);
     }
@@ -71,7 +72,7 @@ const Orders = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:5001/api/orders/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -85,13 +86,13 @@ const Orders = () => {
         throw new Error("Failed to update priority");
       }
 
-      const updatedOrder = await response.json();
+      const data = await response.json();
+      const updatedOrder = data.order || data;
       setOrders((prevOrders) =>
         prevOrders.map((order) =>
           order._id === updatedOrder._id ? updatedOrder : order
         )
       );
-      window.location.reload();
     } catch (error) {
       console.error("Error updating priority:", error);
     }
@@ -105,7 +106,7 @@ const Orders = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:5001/api/orders/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -119,13 +120,13 @@ const Orders = () => {
         throw new Error("Failed to update action");
       }
 
-      const updatedOrder = await response.json();
+      const data = await response.json();
+      const updatedOrder = data.order || data;
       setOrders((prevOrders) =>
         prevOrders.map((order) =>
           order._id === updatedOrder._id ? updatedOrder : order
         )
       );
-      window.location.reload();
     } catch (error) {
       console.error("Error updating action:", error);
     }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from 'framer-motion';
 import { FiTruck, FiCheck, FiClock, FiInfo } from 'react-icons/fi'; // Example icons
+import API_BASE_URL from "../../config/api";
 // import "./Orders.css";
 
 const Orders = () => {
@@ -11,7 +12,7 @@ const Orders = () => {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch("http://localhost:5001/api/dispatch");
+        const response = await fetch(`${API_BASE_URL}/api/dispatch`);
         if (!response.ok) {
           throw new Error("Failed to fetch orders");
         }
@@ -30,7 +31,7 @@ const Orders = () => {
   // Handle status change (for the select dropdown)
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:5001/api/dispatch/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/dispatch/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -59,7 +60,7 @@ const Orders = () => {
   // Handle priority change (for the select dropdown)
   const handlePriorityChange = async (id, newPriority) => {
     try {
-      const response = await fetch(`http://localhost:5001/api/dispatch/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/dispatch/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -87,7 +88,7 @@ const Orders = () => {
   // Handle action change (for the select dropdown)
   const handleActionChange = async (id, newAction) => {
     try {
-      const response = await fetch(`http://localhost:5001/api/dispatch/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/dispatch/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

@@ -1,5 +1,6 @@
 import React, { useState, useEffect , useRef} from "react";
 import axios from "axios";
+import API_BASE_URL from "../../config/api";
 import "./addorder.css";
 
 function AddOrder() {
@@ -40,7 +41,7 @@ function AddOrder() {
   // Fetch formulas from the backend
   const fetchFormulas = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/api/formulas");
+      const response = await axios.get(`${API_BASE_URL}/api/formulas`);
       setFormulas(response.data);
     } catch (error) {
       console.error("Error fetching formulas:", error);
@@ -50,7 +51,7 @@ function AddOrder() {
   // Fetch ingredients from the backend
   const fetchIngredients = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/api/items");
+      const response = await axios.get(`${API_BASE_URL}/api/items`);
       const rubber = response.data.filter((item) => item.category === "rubber");
       const chemicals = response.data.filter(
         (item) => item.category === "chemical"
@@ -194,7 +195,7 @@ function AddOrder() {
         remarks,
       };
 
-      const response = await axios.post("http://localhost:5001/api/orders", orderData);
+      const response = await axios.post(`${API_BASE_URL}/api/orders`, orderData);
       alert("Order added successfully!");
       console.log(response.data);
       resetForm();

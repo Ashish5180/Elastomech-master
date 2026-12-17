@@ -64,17 +64,22 @@ router.post('/:id/log', async (req, res) => {
 
 // Helper function to log ingredient usage in the inventory
 const logIngredientUsage = async (ingredients, numberOfBatches, orderNo, remarks) => {
+  const apiBaseUrl =
+    process.env.API_BASE_URL || `http://localhost:${process.env.PORT || 5001}`;
+
   for (const ingredient of ingredients) {
     const totalMaterialUsed = ingredient.ratio * numberOfBatches;
 
     try {
-      // Assuming you're using axios to interact with your inventory API
-      const response = await axios.post(`http://localhost:5001/api/items/${ingredient.name}/log`, {
-        particulars: `Used in Order ${orderNo}`,
-        inward: 0,
-        outward: totalMaterialUsed,
-        remarks: `Deduction for ${numberOfBatches} batches of formula ${ingredient.name} Remarks:(${remarks})`,
-      });
+      const response = await axios.post(
+        `${apiBaseUrl}/api/items/${encodeURIComponent(ingredient.name)}/log`,
+        {
+          particulars: `Used in Order ${orderNo}`,
+          inward: 0,
+          outward: totalMaterialUsed,
+          remarks: `Deduction for ${numberOfBatches} batches of formula ${ingredient.name} Remarks:(${remarks})`,
+        }
+      );
 
       console.log('Ingredient usage logged:', response.data);
     } catch (error) {

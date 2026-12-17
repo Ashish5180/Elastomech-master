@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { FaSearch } from 'react-icons/fa'; // Importing React Icons
 import { motion } from 'framer-motion'; // Importing Framer Motion
+import API_BASE_URL from "../../config/api";
 
 const ProductBin = () => {
   const [products, setProducts] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortConfig, setSortConfig] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const itemsPerPage = 10;
  
   // Set the current date when the component mounts
   useEffect(() => {
@@ -26,23 +27,6 @@ const ProductBin = () => {
       [name]: value, // Update the date when the user changes it
     }));
   };
-
-  // Format the date to display in DD/MM/YY (not for input)
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date
-      .getFullYear()
-      .toString()
-      .slice(-2)}`;
-  };
-
-  useEffect(() => {
-    const currentDate = new Date().toISOString().split("T")[0]; // Get YYYY-MM-DD format
-    setProductForm((prevState) => ({
-      ...prevState,
-      lastUpdated: currentDate,
-    }));
-  }, []);
 
 
 
@@ -108,7 +92,7 @@ const ProductBin = () => {
 
   const fetchFormulas = async () => {
     try {
-      const response = await fetch("http://localhost:5001/api/formulas");
+      const response = await fetch(`${API_BASE_URL}/api/formulas`);
       const data = await response.json();
       setFormulas(data);
     } catch (error) {
@@ -118,7 +102,7 @@ const ProductBin = () => {
 
   const fetchProducts = async () => {
     try {
-      const response = await fetch("http://localhost:5001/api/products");
+      const response = await fetch(`${API_BASE_URL}/api/products`);
       const productsData = await response.json();
       
       const formulaIds = productsData.flatMap(product =>
@@ -128,7 +112,7 @@ const ProductBin = () => {
       const uniqueFormulaIds = [...new Set(formulaIds)];
   
       const formulaResponse = await fetch(
-        `http://localhost:5001/api/formulas?ids=${uniqueFormulaIds.join(",")}`
+        `${API_BASE_URL}/api/formulas?ids=${uniqueFormulaIds.join(",")}`
       );
       const formulasData = await formulaResponse.json();
   
@@ -172,12 +156,6 @@ const ProductBin = () => {
 
  
 
-  const parseDate = (formattedDate) => {
-    if (!formattedDate) return "";
-    const [day, month, year] = formattedDate.split("/");
-    return `${year}-${month}-${day}`;
-  };
-
   const handleFormSubmit = async (e) => {
     e.preventDefault();
 
@@ -205,7 +183,7 @@ const ProductBin = () => {
     }
 
     try {
-      const response = await fetch("http://localhost:5001/api/products", {
+      const response = await fetch(`${API_BASE_URL}/api/products`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
+import API_BASE_URL from "../../config/api";
 import "./LoginPage.css";
 
 const LoginPage = ({ onLogin }) => {
@@ -14,7 +15,7 @@ const LoginPage = ({ onLogin }) => {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:5001/api/auth/signin", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/signin`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -32,7 +33,7 @@ const LoginPage = ({ onLogin }) => {
         localStorage.setItem("user", JSON.stringify(data.user));
 
         // Call onLogin passed from the parent component
-        onLogin(data.user);
+        onLogin(data.user, data.token);
 
         // Redirect based on user role
         navigate(data.user.role === "admin" ? "/admin" : "/worker");

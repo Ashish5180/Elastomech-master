@@ -1,37 +1,39 @@
+import "dotenv/config";
 import express from "express";
 import path from "path";
 import cookieParser from "cookie-parser";
-import bodyParser from "body-parser";
 import cors from "cors";
 import connectDB from "./database/connect.js";
 import Inventory from "./models/inventoryModal.js";
 import Formula from "./models/formulaModal.js";
-import Product from "./models/productModal.js";
 import orderRoutes from "./router/orderRouter.js";
 import itemRoutes from "./router/inventory.js";
 import dispatchRoutes from "./router/dispatch.js";
 import authRouter from "./router/login.js";
-import productRouter from './router/productRouter.js';
-
-import notesRouter from './router/notesRouter.js';
-import formulaRouter from './router/formula.js'
-
-
-
-
+import productRouter from "./router/productRouter.js";
+import notesRouter from "./router/notesRouter.js";
+import formulaRouter from "./router/formula.js";
 
 const app = express();
 const __dirname = path.resolve();
+const PORT = process.env.PORT || 5001;
+const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:3000,http://localhost:3001")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 // Connect to database
-connectDB();
+if (process.env.NODE_ENV !== "test") {
+  connectDB();
+}
 
 // Middleware
-app.use(cors({
-  origin: "http://localhost:3001",
-  credentials: true, // Allows cookies to be sent with requests
-}));
-app.use(bodyParser.json());
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -39,28 +41,17 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static files
 app.use(express.static(path.join(__dirname, "public")));
 
-// Routes
-app.get("/", (req, res) => res.send("Hello World!"));
+// Health / root route
+app.get("/", (req, res) => res.json({ status: "ok", service: "ElastoMech API" }));
 
 // API Routes
 app.use("/api/orders", orderRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/auth", authRouter);
-
-// Use the products router
-app.use('/api/products', productRouter);
-
-// Routes
-app.use('/api/formulas', formulaRouter);
-
-app.use(dispatchRoutes);
-app.use('/api/notes',notesRouter)
-
-// Error handler middleware
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ message: "Internal server error" });
-});
+app.use("/api/products", productRouter);
+app.use("/api/formulas", formulaRouter);
+app.use("/api/dispatch", dispatchRoutes);
+app.use("/api/notes", notesRouter);
 
 // Existing Routes
 
@@ -105,17 +96,19 @@ app.post("/api/materials/:id/update", async (req, res) => {
     }
 
     // Calculate new balance
+    const inwardQty = Number(inward) || 0;
+    const outwardQty = Number(outward) || 0;
     const lastBalance = material.logs.length
       ? material.logs[material.logs.length - 1].balance
       : 0;
-    const newBalance = lastBalance + inward - outward;
+    const newBalance = lastBalance + inwardQty - outwardQty;
 
     // Add new log entry
     const newLog = {
       date: new Date(),
       particulars,
-      inward,
-      outward,
+      inward: inwardQty,
+      outward: outwardQty,
       balance: newBalance,
       remarks,
     };
@@ -196,15 +189,19 @@ app.post("/api/formulas", async (req, res) => {
 
 app.put("/api/formulas/:id", async (req, res) => {
   const { id } = req.params;
-  const { name, ingredients } = req.body;
+  const { name, lotMultiplier, ingredients, totalWeight } = req.body;
   if (!name || !ingredients || ingredients.length === 0) {
     return res.status(400).json({ message: "Invalid formula data" });
   }
 
   try {
+    const updatePayload = { name, ingredients };
+    if (lotMultiplier !== undefined) updatePayload.lotMultiplier = lotMultiplier;
+    if (totalWeight !== undefined) updatePayload.totalWeight = totalWeight;
+
     const updatedFormula = await Formula.findByIdAndUpdate(
       id,
-      { name, ingredients },
+      updatePayload,
       { new: true }
     );
     if (updatedFormula) {
@@ -237,98 +234,16 @@ app.delete("/api/formulas/:id", async (req, res) => {
   }
 });
 
-// New Product Routes
-
-// Add a new product with formulations and their fill weights
-app.post("/api/products", async (req, res) => {
-  const {
-    articleName,
-    image,
-    articleNo,
-    mouldingTemp,
-    formulations,
-    mouldNo,
-    noOfCavity,
-    cycleTime,
-    expectedCycles,
-    noOfLabours,
-    hardness,
-    lastUpdated,
-  } = req.body;
-
-  // Validation
-  if (
-    !articleName ||
-    !articleNo ||
-    !mouldingTemp ||
-    !formulations.length ||
-    !mouldNo ||
-    !noOfCavity ||
-    !cycleTime ||
-    !expectedCycles ||
-    !noOfLabours ||
-    !hardness ||
-    !lastUpdated
-  ) {
-    return res
-      .status(400)
-      .json({ message: "Please fill all required fields." });
-  }
-
-  try {
-    // Add new product
-    const newProduct = new Product({
-      articleName,
-      image,
-      articleNo,
-      mouldingTemp,
-      formulations,
-      mouldNo,
-      noOfCavity,
-      cycleTime,
-      expectedCycles,
-      noOfLabours,
-      hardness,
-      lastUpdated,
-    });
-
-    await newProduct.save();
-    res
-      .status(201)
-      .json({ message: "Product added successfully", product: newProduct });
-  } catch (err) {
-    res.status(500).json({ message: "Error adding product", error: err });
-  }
+// Error handler middleware (must be registered after all routes)
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ message: "Internal server error" });
 });
 
-// Get all products
-app.get("/api/products", async (req, res) => {
-  try {
-    const products = await Product.find().populate("formulations.formulaId"); // Populate formula data
-    res.json(products);
-  } catch (err) {
-    res.status(500).json({ message: "Error retrieving products", error: err });
-  }
-});
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+}
 
-// Get a single product
-app.get("/api/products/:id", async (req, res) => {
-  const { id } = req.params;
-  try {
-    const product = await Product.findById(id).populate(
-      "formulations.formulaId"
-    ); // Populate formula data
-    if (product) {
-      res.json(product);
-    } else {
-      res.status(404).json({ message: "Product not found" });
-    }
-  } catch (err) {
-    res.status(500).json({ message: "Error retrieving product", error: err });
-  }
-});
-
-// Start the server
-app.listen(5001, () => {
-  console.log("Server is running on port 5001");
-});
+export default app;

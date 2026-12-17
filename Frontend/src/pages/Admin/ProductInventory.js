@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { FaSearch, FaSpinner } from "react-icons/fa";
 import { motion } from "framer-motion";
+import API_BASE_URL from "../../config/api";
 
 const ProductInventory = () => {
   const [products, setProducts] = useState([]);
@@ -25,7 +26,7 @@ const ProductInventory = () => {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:5001/api/products");
+      const response = await fetch(`${API_BASE_URL}/api/products`);
       const data = await response.json();
       setProducts(data);
       setFilteredProducts(data);  // Set initial filtered products to all products
@@ -40,14 +41,10 @@ const ProductInventory = () => {
   const fetchLogs = useCallback(async (productId) => {
     setLoading(true);
     try {
-      const response = await fetch(
-        `http://localhost:5001/api/products/${productId}/logs`
-      );
       const proddata = await fetch(
-        `http://localhost:5001/api/products/${productId}`
+        `${API_BASE_URL}/api/products/${productId}`
       );
       const pdata = await proddata.json();
-      const data = await response.json();
 
       setLogs(pdata.product.transactionLogs || []);
       setLoading(false);
@@ -103,11 +100,11 @@ const ProductInventory = () => {
 
     try {
       const proddata = await fetch(
-        `http://localhost:5001/api/products/${selectedProductId}`
+        `${API_BASE_URL}/api/products/${selectedProductId}`
       );
       const pdata = await proddata.json();
       const productResponse = await fetch(
-        `http://localhost:5001/api/products/${selectedProductId}/log`,
+        `${API_BASE_URL}/api/products/${selectedProductId}/log`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -138,7 +135,7 @@ const ProductInventory = () => {
 
         try {
           const response = await fetch(
-            `http://localhost:5001/api/formulas/${formulaId}/logformulafromproduct`,
+            `${API_BASE_URL}/api/formulas/${formulaId}/logformulafromproduct`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },

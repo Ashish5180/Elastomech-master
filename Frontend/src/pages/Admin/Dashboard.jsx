@@ -10,14 +10,6 @@ export default function AdminDashboard() {
 
   return (
     <>
-      {/* SEO Meta Tags */}
-      <head>
-        <title>Elastomech Rubber - Superior Rubber Products</title>
-        <meta name="description" content="Elastomech Rubber Company specializes in crafting superior Rubber Fenders and diverse Rubber Products, setting industry standards." />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="robots" content="index, follow" />
-      </head>
-
       {/* Hero Section */}
       <section className="bg-gray-50  py-12 lg:py-20">
         <div className="max-w-screen-xl px-6 lg:px-8 mx-auto grid lg:grid-cols-12 gap-8">

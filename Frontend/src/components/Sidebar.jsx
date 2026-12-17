@@ -1,11 +1,10 @@
 import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FiChevronDown, FiChevronsRight, FiHome } from "react-icons/fi";
 import { MdDashboard, MdOutlineInventory, MdInventory2 } from "react-icons/md";
 import { FaBoxOpen } from "react-icons/fa";
 import { CiBoxList } from "react-icons/ci";
 import { SlChemistry } from "react-icons/sl";
-import { GrVirtualMachine } from "react-icons/gr";
 import { SlNotebook } from "react-icons/sl";
 import { SiGooglecloudstorage } from "react-icons/si";
 import { SiVault } from "react-icons/si";
@@ -28,7 +27,6 @@ export default Sidebar;
 const Sidebar2 = ({ role }) => {
   const [open, setOpen] = useState(true);
   const location = useLocation(); // To get the current location
-  const navigate = useNavigate(); // To handle navigation
 
   // Links based on role...
   const links =
@@ -64,7 +62,7 @@ const Sidebar2 = ({ role }) => {
           {
             name: "Record Moulding",
             Icon: SiVault,
-            path: "/admin/productInventory",
+            path: "/admin/productinventory",
           },
           { name: "NotePad", Icon: SlNotebook, path: "/admin/board" },
         ]

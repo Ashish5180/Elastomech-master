@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { motion } from "framer-motion"; // Import Framer Motion
+import API_BASE_URL from "../config/api";
 import "./LoginPage.css";
 
 const LoginPage = ({ onLogin }) => {
@@ -15,7 +16,7 @@ const LoginPage = ({ onLogin }) => {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:5001/api/auth/signin", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/signin`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -28,7 +29,7 @@ const LoginPage = ({ onLogin }) => {
       if (response.ok) {
         Cookies.set("token", data.token, { expires: 7, path: "/" });
         localStorage.setItem("user", JSON.stringify(data.user));
-        onLogin(data.user);
+        onLogin(data.user, data.token);
         navigate(data.user.role === "admin" ? "/admin" : "/worker");
       } else {
         setError(data.message || "Invalid credentials or role");

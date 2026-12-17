@@ -7,8 +7,8 @@ const ProtectedRoute = ({ children }) => {
   // Get the token from cookies
   const token = Cookies.get("token");
 
-  // If there's no token, redirect to login
-  if (!token) return <Navigate to="/" replace />;
+  // If there's no valid token, redirect to login
+  if (!token || token === "undefined") return <Navigate to="/" replace />;
 
   return children;
 };

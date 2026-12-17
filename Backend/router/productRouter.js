@@ -1,7 +1,6 @@
 import express from "express";
-import Product from "../models/productModal.js"; // Adjust path as needed
-import Formula from "../models/formulaModal.js"; // Import Formula model to check formula names
-import axios from 'axios';  // Assuming you're using axios
+import Product from "../models/productModal.js";
+import Formula from "../models/formulaModal.js";
 
 const router = express.Router();
 
@@ -130,8 +129,11 @@ router.post("/:id/log", async (req, res) => {
     const productId = req.params.id;
     const { particulars, inward, outward, remarks } = req.body;
 
+    const inwardQty = Number(inward) || 0;
+    const outwardQty = Number(outward) || 0;
+
     // Validation for inward and outward quantities
-    if (inward < 0 || outward < 0) {
+    if (inwardQty < 0 || outwardQty < 0) {
       return res.status(400).json({ error: "Inward and outward quantities must be non-negative" });
     }
 
@@ -144,14 +146,14 @@ router.post("/:id/log", async (req, res) => {
     // Calculate new balance
     const lastLog = product.transactionLogs[product.transactionLogs.length - 1];
     const lastBalance = lastLog ? lastLog.balance : 0;
-    const newBalance = lastBalance + inward - outward;
+    const newBalance = lastBalance + inwardQty - outwardQty;
 
     // Create new log entry
     const newLog = {
       date: new Date(),
       particulars,
-      inward,
-      outward,
+      inward: inwardQty,
+      outward: outwardQty,
       balance: newBalance,
       remarks,
     };
@@ -160,17 +162,7 @@ router.post("/:id/log", async (req, res) => {
     product.transactionLogs.push(newLog);
     await product.save();
 
-    // Send the response to the client, and return immediately
     return res.status(201).json({ logs: product.transactionLogs });
-
-    // Now handle the second API request (log formula usage) asynchronously
-    // We don't need to send another response here
-    await axios.post(`http://localhost:5001/api/formulas/${ingredient.name}/log`, {
-      particulars: `Used in Order ${orderNo}`,
-      inward: 0,
-      outward: totalMaterialUsed,
-      remarks: `Deduction for ${numberOfBatches} batches of formula ${ingredient.name} Remarks:(${remarks})`,
-    });
     
   } catch (err) {
     console.error(err);  // Log the error to the console for debugging

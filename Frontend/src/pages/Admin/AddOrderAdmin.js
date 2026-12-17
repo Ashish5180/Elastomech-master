@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
+import API_BASE_URL from "../../config/api";
 import "./addorder.css";
 
 function AddOrder() {
@@ -26,7 +27,7 @@ const [formulas, setFormulas] = useState([]); // New state to store formulas wit
 useEffect(() => {
   const fetchFormulas = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/api/formulas");
+      const response = await axios.get(`${API_BASE_URL}/api/formulas`);
       // Check if response data exists and is in the expected format
       if (response.data && Array.isArray(response.data)) {
         setFormulas(response.data); // Store formulas in state
@@ -88,7 +89,7 @@ const getFormulaNameById = (formulaId) => {
 useEffect(() => {
   const fetchArticles = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/api/products");
+      const response = await axios.get(`${API_BASE_URL}/api/products`);
       setArticles(response.data); // Store the API response in state
       setFilteredArticles(response.data); // Initialize filtered articles
     } catch (error) {
@@ -140,6 +141,7 @@ const handleArticleSelect = (selectedId) => {
   console.log("Selected Product:", selectedProduct); // Ensure we found the correct product
 
   if (selectedProduct) {
+    setItemName(selectedProduct.articleName || "");
     console.log("Formulations:", selectedProduct.formulations); // Check if formulations exist and have fillWeight
 
     // Sum all the fillWeight values from formulations
@@ -154,6 +156,7 @@ const handleArticleSelect = (selectedId) => {
     console.log("Total Weight:", totalWeight); // Check the final calculated weight
     setWeightPerProduct(totalWeight);
   } else {
+    setItemName("");
     setWeightPerProduct(0); // Reset weight if no article is selected
   }
 };
@@ -176,7 +179,7 @@ const handleArticleSelect = (selectedId) => {
       };
 
       const response = await axios.post(
-        "http://localhost:5001/api/orders",
+        `${API_BASE_URL}/api/orders`,
         orderData
       );
       alert("Order added successfully!");

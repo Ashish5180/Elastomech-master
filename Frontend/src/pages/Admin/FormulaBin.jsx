@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { FaSearch, FaEdit, FaTrash } from "react-icons/fa"; // Importing icons
 import { motion } from "framer-motion"; // Importing framer-motion
+import API_BASE_URL from "../../config/api";
 
 const FormulaBin = () => {
   const [formulas, setFormulas] = useState([]);
@@ -22,7 +23,7 @@ const FormulaBin = () => {
 
   const fetchFormulas = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/api/formulas");
+      const response = await axios.get(`${API_BASE_URL}/api/formulas`);
       setFormulas(response.data);
     } catch (error) {
       console.error("Error fetching formulas:", error);
@@ -31,7 +32,7 @@ const FormulaBin = () => {
 
   const fetchIngredients = async () => {
     try {
-      const response = await axios.get("http://localhost:5001/api/items");
+      const response = await axios.get(`${API_BASE_URL}/api/items`);
       const rubber = response.data.filter((item) => item.category === "rubber");
       const chemicals = response.data.filter(
         (item) => item.category === "chemical"
@@ -107,13 +108,13 @@ const FormulaBin = () => {
       if (editingId) {
         // Update existing formula
         await axios.put(
-          `http://localhost:5001/api/formulas/${editingId}`,
+          `${API_BASE_URL}/api/formulas/${editingId}`,
           newFormula
         );
         console.log("Formula updated successfully!");
       } else {
         // Add new formula
-        await axios.post("http://localhost:5001/api/formulas", newFormula);
+        await axios.post(`${API_BASE_URL}/api/formulas`, newFormula);
         console.log("Formula saved successfully!");
       }
 
@@ -131,7 +132,7 @@ const FormulaBin = () => {
 
   const deleteFormula = async (id) => {
     try {
-      await axios.delete(`http://localhost:5001/api/formulas/${id}`);
+      await axios.delete(`${API_BASE_URL}/api/formulas/${id}`);
       fetchFormulas();
     } catch (error) {
       console.error("Error deleting formula:", error);
